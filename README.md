@@ -43,7 +43,7 @@ The repo ships a web demo that classifies text through the Hugging Face Inferenc
 vercel --prod        # set HF_TOKEN in the Vercel project settings
 ```
 
-`api/requirements.txt` keeps the serverless function light (fastapi + httpx only); the root `requirements.txt` is for local training.
+`api/requirements.txt` keeps the serverless function light (fastapi + httpx only); the root `requirements.txt` is for local training. Optional: set `DEMO_TOKEN` to require an `X-Demo-Token` header on the classify endpoint.
 
 ## Project layout
 

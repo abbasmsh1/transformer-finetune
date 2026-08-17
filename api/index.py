@@ -7,7 +7,7 @@ Set HF_TOKEN in the environment.
 import os
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
@@ -35,7 +35,11 @@ def ui():
 
 
 @app.post("/api/classify")
-def classify(req: ClassifyRequest):
+def classify(req: ClassifyRequest, x_demo_token: str | None = Header(default=None)):
+    # if DEMO_TOKEN is set, require it - keeps a public demo from burning your HF quota
+    required = os.environ.get("DEMO_TOKEN")
+    if required and x_demo_token != required:
+        raise HTTPException(401, "missing or wrong X-Demo-Token header")
     if req.model not in ALLOWED_MODELS:
         raise HTTPException(400, "model not in demo allowlist")
     token = os.environ.get("HF_TOKEN")
