@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>transformer-finetune</title>
+<style>
+  :root {
+    --bg: #0b1220; --panel: #131c2f; --border: #263450;
+    --text: #f2f6fc; --muted: #93a5c2; --accent: #35d6a7;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 32px 20px;
+  }
+  h1 { font-size: 24px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 14px; margin: 6px 0 26px; text-align: center; max-width: 540px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px; width: 100%; max-width: 560px;
+  }
+  textarea {
+    width: 100%; min-height: 110px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px; padding: 12px; font-size: 15px; resize: vertical;
+  }
+  textarea:focus { outline: 2px solid var(--accent); }
+  select {
+    margin-top: 12px; width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px; padding: 10px; font-size: 14px;
+  }
+  button {
+    margin-top: 16px; width: 100%; background: var(--accent); color: #06281d;
+    font-weight: 700; border: 0; border-radius: 9px; padding: 12px; font-size: 15px; cursor: pointer;
+  }
+  button:disabled { opacity: .5; }
+  .result { margin-top: 20px; min-height: 60px; }
+  .bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+  .bar .lbl { width: 110px; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+  .bar .track { flex: 1; height: 10px; background: #1d2a44; border-radius: 5px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--accent); border-radius: 5px; }
+  .bar .pct { width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
+  .err { color: #ff8484; font-size: 14px; }
+  footer { margin-top: 26px; color: var(--muted); font-size: 12px; text-align: center; max-width: 540px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1>transformer-<span>finetune</span></h1>
+<p class="sub">Live text classification demo. The full repo fine-tunes BERT, RoBERTa, or T5 on your own data; this page runs pretrained checkpoints via the Hugging Face Inference API.</p>
+<div class="card">
+  <textarea id="text" placeholder="Type a sentence to classify...">The delivery was fast and the quality is excellent.</textarea>
+  <select id="model">
+    <option value="distilbert-base-uncased-finetuned-sst-2-english">Sentiment - DistilBERT (SST-2)</option>
+    <option value="cardiffnlp/twitter-roberta-base-sentiment-latest">Sentiment - RoBERTa (Twitter)</option>
+    <option value="facebook/bart-large-mnli">Topic (zero-shot) - BART MNLI</option>
+  </select>
+  <button id="go">Classify</button>
+  <div class="result" id="result"></div>
+</div>
+<footer>Fine-tune on your own dataset: <a href="https://github.com/abbasmsh1/transformer-finetune">github.com/abbasmsh1/transformer-finetune</a></footer>
+<script>
+document.getElementById('go').onclick = async () => {
+  const btn = document.getElementById('go'), out = document.getElementById('result');
+  const text = document.getElementById('text').value.trim();
+  if (!text) return;
+  btn.disabled = true;
+  out.textContent = 'Classifying...';
+  try {
+    const r = await fetch('/api/classify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, model: document.getElementById('model').value }),
+    });
+    const j = await r.json();
+    if (!r.ok) { out.innerHTML = `<div class="err">${j.detail || r.status}</div>`; }
+    else {
+      out.innerHTML = j.labels.map(l => `
+        <div class="bar">
+          <div class="lbl">${l.label}</div>
+          <div class="track"><div class="fill" style="width:${(l.score * 100).toFixed(1)}%"></div></div>
+          <div class="pct">${(l.score * 100).toFixed(1)}%</div>
+        </div>`).join('');
+    }
+  } catch (e) { out.innerHTML = '<div class="err">' + e + '</div>'; }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>

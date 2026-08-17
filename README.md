@@ -35,6 +35,16 @@ python predict.py --model out/ --text "This product is amazing"
 | `--max-len` | `256` | Max token length |
 | `--out` | `out/` | Output directory |
 
+## Live demo (Vercel)
+
+The repo ships a web demo that classifies text through the Hugging Face Inference API, so it deploys to Vercel without torch:
+
+```bash
+vercel --prod        # set HF_TOKEN in the Vercel project settings
+```
+
+`api/requirements.txt` keeps the serverless function light (fastapi + httpx only); the root `requirements.txt` is for local training.
+
 ## Project layout
 
 ```
@@ -42,6 +52,8 @@ finetune.py     # training + evaluation CLI
 predict.py      # inference CLI
 data_utils.py   # CSV loading, label encoding, splitting
 data/sample.csv # tiny sentiment demo set
+web/index.html  # demo UI
+api/index.py    # Vercel serverless demo API (HF Inference)
 tests/          # smoke tests (no GPU or download needed)
 ```
 
