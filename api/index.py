@@ -4,6 +4,7 @@ Serves the web UI and proxies classification to the Hugging Face Inference API,
 so the demo deploys without torch. Local training uses finetune.py instead.
 Set HF_TOKEN in the environment.
 """
+import hmac
 import os
 
 import httpx
@@ -38,7 +39,7 @@ def ui():
 def classify(req: ClassifyRequest, x_demo_token: str | None = Header(default=None)):
     # if DEMO_TOKEN is set, require it - keeps a public demo from burning your HF quota
     required = os.environ.get("DEMO_TOKEN")
-    if required and x_demo_token != required:
+    if required and not hmac.compare_digest(x_demo_token or "", required):
         raise HTTPException(401, "missing or wrong X-Demo-Token header")
     if req.model not in ALLOWED_MODELS:
         raise HTTPException(400, "model not in demo allowlist")
