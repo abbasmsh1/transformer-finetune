@@ -6,68 +6,88 @@
 <title>transformer-finetune</title>
 <style>
   :root {
-    --bg: #0b1220; --panel: #131c2f; --border: #263450;
-    --text: #f2f6fc; --muted: #93a5c2; --accent: #35d6a7;
+    --bg: #0a121e; --panel-s: #122033; --panel-2: #17293f; --border: #27405c;
+    --text: #eef5fc; --muted: #9fb4ca; --accent: #35d6a7; --accent-ink: #04261a;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  html { scrollbar-color: var(--border) transparent; }
   body {
     font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg); color: var(--text); min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; padding: 32px 20px;
+    display: flex; flex-direction: column; align-items: center; padding: 48px 20px 32px;
+    caret-color: var(--accent);
   }
-  h1 { font-size: 24px; }
-  h1 span { color: var(--accent); }
-  .sub { color: var(--muted); font-size: 14px; margin: 6px 0 26px; text-align: center; max-width: 540px; }
+  h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { color: var(--muted); font-size: 15px; margin: 8px 0 30px; text-align: center; max-width: 54ch; line-height: 1.5; }
   .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 26px; width: 100%; max-width: 560px;
+    background: var(--panel-s); border: 1px solid var(--border); border-radius: 16px;
+    padding: 26px; width: 100%; max-width: 580px;
+    box-shadow: 0 12px 32px rgb(0 0 0 / .35);
   }
   textarea {
     width: 100%; min-height: 110px; background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 9px; padding: 12px; font-size: 15px; resize: vertical;
+    border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+    font-size: 15px; font-family: inherit; line-height: 1.5; resize: vertical;
+    transition: border-color .15s ease;
   }
-  textarea:focus { outline: 2px solid var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+  textarea:hover { border-color: var(--accent); }
+  textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(53 214 167 / .22); }
   select {
-    margin-top: 12px; width: 100%; background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 9px; padding: 10px; font-size: 14px;
+    margin-top: 14px; width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 14px;
+    cursor: pointer;
   }
   button {
-    margin-top: 16px; width: 100%; background: var(--accent); color: #06281d;
-    font-weight: 700; border: 0; border-radius: 9px; padding: 12px; font-size: 15px; cursor: pointer;
+    margin-top: 16px; width: 100%; background: var(--accent); color: var(--accent-ink);
+    font-weight: 700; border: 0; border-radius: 10px; padding: 13px; font-size: 15px; cursor: pointer;
+    transition: transform .12s ease, filter .12s ease;
   }
-  button:disabled { opacity: .5; }
-  .result { margin-top: 20px; min-height: 60px; }
-  .bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
-  .bar .lbl { width: 110px; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
-  .bar .track { flex: 1; height: 10px; background: #1d2a44; border-radius: 5px; overflow: hidden; }
-  .bar .fill { height: 100%; background: var(--accent); border-radius: 5px; }
-  .bar .pct { width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
-  .err { color: #ff8484; font-size: 14px; }
-  footer { margin-top: 26px; color: var(--muted); font-size: 12px; text-align: center; max-width: 540px; }
-  footer a { color: var(--accent); }
+  button:hover { filter: brightness(1.07); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: .45; transform: none; }
+  .result { margin-top: 22px; min-height: 60px; }
+  .wait, .err { font-size: 14px; }
+  .wait { color: var(--muted); }
+  .err { color: #ff8b8b; }
+  .bar { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 14px; }
+  .bar .lbl { width: 118px; color: var(--muted); font-size: 13px; text-align: right; }
+  .bar .track { flex: 1; height: 12px; background: var(--panel-2); border-radius: 6px; overflow: hidden; }
+  .bar .fill {
+    height: 100%; background: var(--accent); border-radius: 6px;
+    transform-origin: left; animation: grow .5s cubic-bezier(.2,.9,.3,1) both;
+  }
+  @keyframes grow { from { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { .bar .fill { animation: none; } }
+  .bar .pct { width: 56px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  footer { margin-top: 30px; color: var(--muted); font-size: 13px; text-align: center; max-width: 56ch; line-height: 1.6; }
+  footer a { color: var(--accent); text-underline-offset: 3px; }
 </style>
 </head>
 <body>
-<h1>transformer-<span>finetune</span></h1>
-<p class="sub">Live text classification demo. The full repo fine-tunes BERT, RoBERTa, or T5 on your own data; this page runs pretrained checkpoints via the Hugging Face Inference API.</p>
+<h1>Classify anything, <em>instantly</em></h1>
+<p class="sub">Live demo of the transformer-finetune pipeline. These are pretrained checkpoints; the repo fine-tunes the same models on your own labeled data.</p>
 <div class="card">
-  <textarea id="text" placeholder="Type a sentence to classify...">The delivery was fast and the quality is excellent.</textarea>
-  <select id="model">
-    <option value="distilbert-base-uncased-finetuned-sst-2-english">Sentiment - DistilBERT (SST-2)</option>
-    <option value="cardiffnlp/twitter-roberta-base-sentiment-latest">Sentiment - RoBERTa (Twitter)</option>
-    <option value="facebook/bart-large-mnli">Topic (zero-shot) - BART MNLI</option>
+  <textarea id="text" aria-label="Text to classify" placeholder="Type a sentence to classify&hellip;">The delivery was fast and the quality is excellent.</textarea>
+  <select id="model" aria-label="Model">
+    <option value="distilbert-base-uncased-finetuned-sst-2-english">Sentiment &mdash; DistilBERT (SST-2)</option>
+    <option value="cardiffnlp/twitter-roberta-base-sentiment-latest">Sentiment &mdash; RoBERTa (Twitter)</option>
+    <option value="facebook/bart-large-mnli">Topic (zero-shot) &mdash; BART MNLI</option>
   </select>
   <button id="go">Classify</button>
-  <div class="result" id="result"></div>
+  <div class="result" id="result" aria-live="polite"></div>
 </div>
-<footer>Fine-tune on your own dataset: <a href="https://github.com/abbasmsh1/transformer-finetune">github.com/abbasmsh1/transformer-finetune</a></footer>
+<footer>Bring your own dataset: one command fine-tunes BERT, RoBERTa, or T5 and hands back an evaluation report. <a href="https://github.com/abbasmsh1/transformer-finetune">github.com/abbasmsh1/transformer-finetune</a></footer>
 <script>
 document.getElementById('go').onclick = async () => {
   const btn = document.getElementById('go'), out = document.getElementById('result');
   const text = document.getElementById('text').value.trim();
   if (!text) return;
   btn.disabled = true;
-  out.textContent = 'Classifying...';
+  out.innerHTML = '<span class="wait">Classifying&hellip;</span>';
   try {
     const r = await fetch('/api/classify', {
       method: 'POST',
@@ -77,10 +97,10 @@ document.getElementById('go').onclick = async () => {
     const j = await r.json();
     if (!r.ok) { out.innerHTML = `<div class="err">${j.detail || r.status}</div>`; }
     else {
-      out.innerHTML = j.labels.map(l => `
+      out.innerHTML = j.labels.map((l, i) => `
         <div class="bar">
           <div class="lbl">${l.label}</div>
-          <div class="track"><div class="fill" style="width:${(l.score * 100).toFixed(1)}%"></div></div>
+          <div class="track"><div class="fill" style="width:${(l.score * 100).toFixed(1)}%; animation-delay:${i * 60}ms"></div></div>
           <div class="pct">${(l.score * 100).toFixed(1)}%</div>
         </div>`).join('');
     }
